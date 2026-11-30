@@ -80,35 +80,29 @@ public class BeerWebController {
     @GetMapping("/" + BEER_TEMPLATE + "/new")
     public String newBeerForm(Model model) {
         log.info("Creating new beer in form");
-        model.addAttribute("beer", new Beer());
+        model.addAttribute("beer", new BeerForm());
         return BEER_FORM_TEMPLATE;
     }
 
     @PostMapping("/" + BEER_TEMPLATE + "/save-new-beer/")
-    public String createBeer(@Valid @ModelAttribute Beer beer, BindingResult bindingResult, Model model) {
-        log.info("### Creating new beer: {}", beer);
+    public String createBeer(@Valid @ModelAttribute("beer") BeerForm beerForm, BindingResult bindingResult,
+            Model model) {
+        log.info("### Creating new beer: {}", beerForm);
         if (bindingResult.hasErrors()) {
             log.warn("Validation errors occurred: {}", bindingResult.getAllErrors());
-            List<String> fieldsToIgnore = List.of("createdDate", "lastModifiedDate");
-            boolean hasOtherErrors = bindingResult.getFieldErrors()
-                .stream()
-                .anyMatch(error -> !fieldsToIgnore.contains(error.getField()));
-
-            if (hasOtherErrors) {
-                log.error("Validation errors occurred: {}", bindingResult.getAllErrors());
-                model.addAttribute("beer", beer);
-                return BEER_FORM_TEMPLATE;
-            }
+            model.addAttribute("beer", beerForm);
+            return BEER_FORM_TEMPLATE;
         }
-        Beer newBeer = new Beer();
-        newBeer.setBeerName(beer.getBeerName());
-        newBeer.setBeerStyle(beer.getBeerStyle());
-        newBeer.setUpc(beer.getUpc());
-        newBeer.setQuantityOnHand(beer.getQuantityOnHand());
-        newBeer.setPrice(beer.getPrice());
-        newBeer.setCreatedDate(Timestamp.valueOf(LocalDateTime.now(ZoneId.systemDefault())));
-        newBeer.setLastModifiedDate(Timestamp.valueOf(LocalDateTime.now(ZoneId.systemDefault())));
-        Beer createdBeer = beerRepository.save(beer);
+        Beer newBeer = Beer.builder()
+            .beerName(beerForm.getBeerName())
+            .beerStyle(beerForm.getBeerStyle())
+            .upc(beerForm.getUpc())
+            .quantityOnHand(beerForm.getQuantityOnHand())
+            .price(beerForm.getPrice())
+            .createdDate(Timestamp.valueOf(LocalDateTime.now(ZoneId.systemDefault())))
+            .lastModifiedDate(Timestamp.valueOf(LocalDateTime.now(ZoneId.systemDefault())))
+            .build();
+        Beer createdBeer = beerRepository.save(newBeer);
         log.info("### Created new beer: {}", createdBeer);
         return REDIRECT_PREFIX + LIST_BEERS_PAGE;
     }
@@ -118,26 +112,37 @@ public class BeerWebController {
         log.info("Updating existing beer in form");
         Beer beer = beerRepository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Beer not found"));
-        model.addAttribute("beer", beer);
+        model.addAttribute("beer", toBeerForm(beer));
         return BEER_FORM_TEMPLATE;
     }
 
     @PostMapping("/" + BEER_TEMPLATE + "/edit/{id}")
-    public String updateBeer(@PathVariable UUID id, @Valid @ModelAttribute("beer") Beer beer) {
+    public String updateBeer(@PathVariable UUID id, @Valid @ModelAttribute("beer") BeerForm beerForm) {
         log.info("### Updating beer: {}", id);
         Beer existingBeer = beerRepository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Beer not found"));
 
         // Update the fields of the existing beer
-        existingBeer.setBeerName(beer.getBeerName());
-        existingBeer.setBeerStyle(beer.getBeerStyle());
-        existingBeer.setUpc(beer.getUpc());
-        existingBeer.setQuantityOnHand(beer.getQuantityOnHand());
-        existingBeer.setPrice(beer.getPrice());
+        existingBeer.setBeerName(beerForm.getBeerName());
+        existingBeer.setBeerStyle(beerForm.getBeerStyle());
+        existingBeer.setUpc(beerForm.getUpc());
+        existingBeer.setQuantityOnHand(beerForm.getQuantityOnHand());
+        existingBeer.setPrice(beerForm.getPrice());
 
         beerRepository.save(existingBeer);
-        log.info("### Updating beer: {} to {}", existingBeer, beer);
+        log.info("### Updating beer: {} to {}", existingBeer, beerForm);
         return REDIRECT_PREFIX + LIST_BEERS_PAGE;
+    }
+
+    private BeerForm toBeerForm(Beer beer) {
+        return BeerForm.builder()
+            .id(beer.getId())
+            .beerName(beer.getBeerName())
+            .beerStyle(beer.getBeerStyle())
+            .upc(beer.getUpc())
+            .quantityOnHand(beer.getQuantityOnHand())
+            .price(beer.getPrice())
+            .build();
     }
 
     @PostMapping(BEER_TEMPLATE + "/delete/{id}")

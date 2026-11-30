@@ -3,6 +3,7 @@ package ch.dboeckli.guru.jpa.rest.ui.h2;
 import ch.dboeckli.guru.jpa.rest.domain.Beer;
 import ch.dboeckli.guru.jpa.rest.domain.BeerStyleEnum;
 import ch.dboeckli.guru.jpa.rest.repository.BeerRepository;
+import ch.dboeckli.guru.jpa.rest.ui.BeerForm;
 import ch.dboeckli.guru.jpa.rest.ui.BeerWebController;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.MethodOrderer;
@@ -109,7 +110,7 @@ class BeerWebControllerTest {
         assertEquals(BEER_FORM_TEMPLATE, editViewName);
 
         // Get the beer from the edit model
-        Beer beerToEdit = (Beer) editModel.getAttribute("beer");
+        BeerForm beerToEdit = (BeerForm) editModel.getAttribute("beer");
         assertNotNull(beerToEdit);
 
         // Change the beer name
@@ -140,7 +141,7 @@ class BeerWebControllerTest {
         String beerFormViewName = controller.newBeerForm(beerFormModel);
         assertEquals(BEER_FORM_TEMPLATE, beerFormViewName);
 
-        Beer newBeer = Beer.builder()
+        BeerForm newBeer = BeerForm.builder()
             .beerName("new Beer")
             .beerStyle(BeerStyleEnum.IPA)
             .upc("1234567890123")
@@ -182,7 +183,7 @@ class BeerWebControllerTest {
         MapBindingResult bindingResult = new MapBindingResult(new HashMap<>(), "beer");
         bindingResult.addError(new FieldError("beer", "beerName", "must not be blank"));
 
-        Beer newBeer = Beer.builder().beerName("").build();
+        BeerForm newBeer = BeerForm.builder().beerName("").build();
 
         String viewName = controller.createBeer(newBeer, bindingResult, beerFormModel);
 
@@ -200,27 +201,6 @@ class BeerWebControllerTest {
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
         assertNull(model.getAttribute("beer"));
-    }
-
-    @Test
-    @Transactional
-    @Order(6)
-    void testCreateBeerWithOnlyIgnoredValidationErrors() {
-        Model beerFormModel = new ExtendedModelMap();
-        MapBindingResult bindingResult = new MapBindingResult(new HashMap<>(), "beer");
-        bindingResult.addError(new FieldError("beer", "createdDate", "invalid"));
-
-        Beer newBeer = Beer.builder()
-            .beerName("Beer With Ignored Validation Error")
-            .beerStyle(BeerStyleEnum.IPA)
-            .upc("9876543210123")
-            .price(BigDecimal.valueOf(4.99))
-            .quantityOnHand(2)
-            .build();
-
-        String viewName = controller.createBeer(newBeer, bindingResult, beerFormModel);
-
-        assertEquals(REDIRECT_PREFIX + LIST_BEERS_PAGE, viewName);
     }
 
     @Test
