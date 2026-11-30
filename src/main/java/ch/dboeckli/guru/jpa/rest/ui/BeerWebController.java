@@ -17,6 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.IntStream;
@@ -47,7 +48,7 @@ public class BeerWebController {
     public String listBeers(Model model, @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "25") int size) {
         Page<Beer> beerPage = beerRepository.findAll(PageRequest.of(page, size));
-        model.addAttribute("beers", beerPage.getContent());
+        model.addAttribute(BEERS_TEMPLATE, beerPage.getContent());
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", beerPage.getTotalPages());
         model.addAttribute("totalItems", beerPage.getTotalElements());
@@ -105,8 +106,8 @@ public class BeerWebController {
         newBeer.setUpc(beer.getUpc());
         newBeer.setQuantityOnHand(beer.getQuantityOnHand());
         newBeer.setPrice(beer.getPrice());
-        newBeer.setCreatedDate(Timestamp.valueOf(LocalDateTime.now()));
-        newBeer.setLastModifiedDate(Timestamp.valueOf(LocalDateTime.now()));
+        newBeer.setCreatedDate(Timestamp.valueOf(LocalDateTime.now(ZoneId.systemDefault())));
+        newBeer.setLastModifiedDate(Timestamp.valueOf(LocalDateTime.now(ZoneId.systemDefault())));
         Beer createdBeer = beerRepository.save(beer);
         log.info("### Created new beer: {}", createdBeer);
         return REDIRECT_PREFIX + LIST_BEERS_PAGE;
@@ -166,7 +167,7 @@ public class BeerWebController {
             beerPage = beerRepository.findAll(PageRequest.of(page, size));
         }
 
-        model.addAttribute("beers", beerPage.getContent());
+        model.addAttribute(BEERS_TEMPLATE, beerPage.getContent());
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", beerPage.getTotalPages());
         model.addAttribute("totalItems", beerPage.getTotalElements());
