@@ -3,6 +3,7 @@ package ch.dboeckli.guru.jpa.rest.ui.h2;
 import ch.dboeckli.guru.jpa.rest.domain.Beer;
 import ch.dboeckli.guru.jpa.rest.domain.BeerStyleEnum;
 import ch.dboeckli.guru.jpa.rest.repository.BeerRepository;
+import ch.dboeckli.guru.jpa.rest.ui.BeerForm;
 import ch.dboeckli.guru.jpa.rest.ui.BeerWebController;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.MethodOrderer;
@@ -13,10 +14,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.ui.Model;
+import org.springframework.validation.FieldError;
 import org.springframework.validation.MapBindingResult;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -106,7 +110,7 @@ class BeerWebControllerTest {
         assertEquals(BEER_FORM_TEMPLATE, editViewName);
 
         // Get the beer from the edit model
-        Beer beerToEdit = (Beer) editModel.getAttribute("beer");
+        BeerForm beerToEdit = (BeerForm) editModel.getAttribute("beer");
         assertNotNull(beerToEdit);
 
         // Change the beer name
@@ -137,7 +141,7 @@ class BeerWebControllerTest {
         String beerFormViewName = controller.newBeerForm(beerFormModel);
         assertEquals(BEER_FORM_TEMPLATE, beerFormViewName);
 
-        Beer newBeer = Beer.builder()
+        BeerForm newBeer = BeerForm.builder()
             .beerName("new Beer")
             .beerStyle(BeerStyleEnum.IPA)
             .upc("1234567890123")
@@ -170,6 +174,47 @@ class BeerWebControllerTest {
 
         Optional<Beer> beer = beerRepository.findById(beerIdToDelete);
         assertFalse(beer.isPresent());
+    }
+
+    @Test
+    @Order(4)
+    void testCreateBeerWithValidationErrors() {
+        Model beerFormModel = new ExtendedModelMap();
+        MapBindingResult bindingResult = new MapBindingResult(new HashMap<>(), "beer");
+        bindingResult.addError(new FieldError("beer", "beerName", "must not be blank"));
+
+        BeerForm newBeer = BeerForm.builder().beerName("").build();
+
+        String viewName = controller.createBeer(newBeer, bindingResult, beerFormModel);
+
+        assertAll(() -> assertEquals(BEER_FORM_TEMPLATE, viewName),
+                () -> assertSame(newBeer, beerFormModel.getAttribute("beer")));
+    }
+
+    @Test
+    @Order(5)
+    void testFindBeerByUpcNotFound() {
+        Model model = new ExtendedModelMap();
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> controller.findBeerByUpc("does-not-exist", model));
+
+        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+        assertNull(model.getAttribute("beer"));
+    }
+
+    @Test
+    @Transactional
+    @Order(7)
+    void testSearchBeersNoResults() {
+        Model model = new ExtendedModelMap();
+
+        String viewName = controller.searchBeers(model, "Nonexistent Beer Name", null, 0, 25);
+
+        assertAll(() -> assertEquals(BEERS_TEMPLATE, viewName),
+                () -> assertEquals(0L, model.getAttribute("totalItems")),
+                () -> assertEquals(0, model.getAttribute("totalPages")),
+                () -> assertNull(model.getAttribute("pageNumbers")));
     }
 
 }

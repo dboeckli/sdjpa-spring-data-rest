@@ -26,8 +26,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-// @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS) // TODO. Make this
-// work properly with @DirtiesContext
+// @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+// Disabled because it must be made to work properly with @DirtiesContext
 @Slf4j
 class BeerUiTest {
 
@@ -101,7 +101,7 @@ class BeerUiTest {
                         "All results should contain 'Galaxy Cat' in the name");
             }
         }
-        catch (StaleElementReferenceException e) {
+        catch (StaleElementReferenceException _) {
             List<WebElement> beerRows = wait
                 .until(ExpectedConditions.presenceOfAllElementsLocatedBy(By.cssSelector("#beerTable tbody tr")));
             assertFalse(beerRows.isEmpty(), "Search results should not be empty");
@@ -139,7 +139,7 @@ class BeerUiTest {
                         "All results should have PALE_ALE style");
             }
         }
-        catch (StaleElementReferenceException e) {
+        catch (StaleElementReferenceException _) {
             List<WebElement> beerRows = wait
                 .until(ExpectedConditions.presenceOfAllElementsLocatedBy(By.cssSelector("#beerTable tbody tr")));
             assertFalse(beerRows.isEmpty(), "Search results should not be empty");
@@ -183,7 +183,7 @@ class BeerUiTest {
                         "All results should have PALE_ALE style");
             }
         }
-        catch (StaleElementReferenceException e) {
+        catch (StaleElementReferenceException _) {
             List<WebElement> beerRows = wait
                 .until(ExpectedConditions.presenceOfAllElementsLocatedBy(By.cssSelector("#beerTable tbody tr")));
             assertFalse(beerRows.isEmpty(), "Search results should not be empty");
@@ -293,7 +293,7 @@ class BeerUiTest {
         try {
             submitButton.click();
         }
-        catch (Exception e) {
+        catch (Exception _) {
             JavascriptExecutor executor = (JavascriptExecutor) webDriver;
             executor.executeScript("arguments[0].click();", submitButton);
         }
@@ -367,7 +367,7 @@ class BeerUiTest {
         try {
             submitButton.click();
         }
-        catch (Exception e) {
+        catch (Exception _) {
             JavascriptExecutor executor = (JavascriptExecutor) webDriver;
             executor.executeScript("arguments[0].click();", submitButton);
         }
