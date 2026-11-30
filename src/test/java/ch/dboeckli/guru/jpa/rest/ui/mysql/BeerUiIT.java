@@ -100,7 +100,7 @@ class BeerUiIT {
                         "All results should contain 'Galaxy Cat' in the name");
             }
         }
-        catch (StaleElementReferenceException e) {
+        catch (StaleElementReferenceException _) {
             List<WebElement> beerRows = wait
                 .until(ExpectedConditions.presenceOfAllElementsLocatedBy(By.cssSelector("#beerTable tbody tr")));
             assertFalse(beerRows.isEmpty(), "Search results should not be empty");
@@ -138,7 +138,7 @@ class BeerUiIT {
                         "All results should have PALE_ALE style");
             }
         }
-        catch (StaleElementReferenceException e) {
+        catch (StaleElementReferenceException _) {
             List<WebElement> beerRows = wait
                 .until(ExpectedConditions.presenceOfAllElementsLocatedBy(By.cssSelector("#beerTable tbody tr")));
             assertFalse(beerRows.isEmpty(), "Search results should not be empty");
@@ -182,7 +182,7 @@ class BeerUiIT {
                         "All results should have PALE_ALE style");
             }
         }
-        catch (StaleElementReferenceException e) {
+        catch (StaleElementReferenceException _) {
             List<WebElement> beerRows = wait
                 .until(ExpectedConditions.presenceOfAllElementsLocatedBy(By.cssSelector("#beerTable tbody tr")));
             assertFalse(beerRows.isEmpty(), "Search results should not be empty");
@@ -291,7 +291,7 @@ class BeerUiIT {
         try {
             submitButton.click();
         }
-        catch (Exception e) {
+        catch (Exception _) {
             JavascriptExecutor executor = (JavascriptExecutor) webDriver;
             executor.executeScript("arguments[0].click();", submitButton);
         }
@@ -364,7 +364,7 @@ class BeerUiIT {
         try {
             submitButton.click();
         }
-        catch (Exception e) {
+        catch (Exception _) {
             JavascriptExecutor executor = (JavascriptExecutor) webDriver;
             executor.executeScript("arguments[0].click();", submitButton);
         }

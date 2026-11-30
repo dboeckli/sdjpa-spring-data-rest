@@ -13,7 +13,6 @@
 
     <form th:action="${beer.id} ? @{/web/beer/edit/{id}(id=${beer.id})} : @{/web/beer/save-new-beer/}" th:object="${beer}" method="post">
         <input type="hidden" th:field="*{id}" />
-        <input type="hidden" th:field="*{version}" />
 
         <div class="mb-3">
             <label for="beerName" class="form-label">Name:</label>
@@ -43,9 +42,6 @@
             <label for="price" class="form-label">Price:</label>
             <input type="number" class="form-control" id="price" th:field="*{price}" step="0.01" required />
         </div>
-
-        <input type="hidden" th:field="*{createdDate}" />
-        <input type="hidden" th:field="*{lastModifiedDate}" />
 
         <button type="submit" class="btn btn-primary" th:text="${beer.id} ? 'Update Beer' : 'Create Beer'">Save Beer</button>
     </form>
