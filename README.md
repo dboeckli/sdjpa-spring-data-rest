@@ -1,5 +1,13 @@
 # Spring Data REST - Example Project
 
+[![Maven Build](https://github.com/dboeckli/sdjpa-spring-data-rest/actions/workflows/maven-build.yml/badge.svg)](https://github.com/dboeckli/sdjpa-spring-data-rest/actions/workflows/maven-build.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_sdjpa-spring-data-rest&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=dboeckli_sdjpa-spring-data-rest)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_sdjpa-spring-data-rest&metric=coverage)](https://sonarcloud.io/summary/new_code?id=dboeckli_sdjpa-spring-data-rest)
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_sdjpa-spring-data-rest&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_sdjpa-spring-data-rest)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_sdjpa-spring-data-rest&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_sdjpa-spring-data-rest)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=dboeckli_sdjpa-spring-data-rest&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=dboeckli_sdjpa-spring-data-rest)
+
 This project demonstrates the implementation of a Spring Data REST application for managing beer data. It showcases the power and simplicity of Spring Data REST in creating RESTful APIs with minimal boilerplate code. The application provides CRUD operations for beer entities, supports pagination, sorting, and custom query methods. It includes both a RESTful API and a web interface for user interaction.
 
 Key features:
@@ -186,7 +194,7 @@ provides MySQL.
 Allow the kit source (GitHub without cloning):
 
 ```powershell
-sbx settings set kit.allowedSources --% "[\"docker.io/\",\"codeberg.org/dboeckli/\"]
+sbx settings set kit.allowedSources --% "[\"docker.io/\",\"github.com/dboeckli/\",\"codeberg.org/dboeckli/\"]"
 ```
 
 Start a new sandbox:
@@ -199,3 +207,7 @@ sbx run docker.io/domboeckli/sbx-opencode:latest `
     "C:\development\maven-repo:ro"
 ```
 
+## Credits
+
+Many thanks to **John Thompson** ([@springframeworkguru](https://github.com/springframeworkguru), [springframework.guru](https://springframework.guru))
+for his excellent Spring Framework / Spring Data courses on Udemy.
